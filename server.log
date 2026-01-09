@@ -1,0 +1,4 @@
+2026-01-08T08:31:44+01:00 admin_clear_data: performed by user=3
+2026-01-09T01:17:12+01:00 login: no user found for email=admin@example.com from=::1
+2026-01-09T01:17:13+01:00 login: no user found for email=admin@example.com from=::1
+2026-01-09T01:17:41+01:00 signup: email exists admin@gmail.com from=::1

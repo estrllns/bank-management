@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin — Pending Transactions</title>
+  <link rel="stylesheet" href="style.css">
+  <style>table{width:100%;border-collapse:collapse}td,th{border:1px solid #ddd;padding:8px}</style>
+</head>
+<body>
+  <div class="container">
+    <div class="site-header">
+      <div>
+        <div class="logo">Admin Console</div>
+        <div class="small muted">Pending Transactions</div>
+      </div>
+      <div class="nav-links">
+        <a href="admin_history.php">All Transactions</a>
+        <a href="users.php">Users</a>
+        <a href="logout.php">Log out</a>
+      </div>
+    </div>
+    <div class="card">
+      <div id="loading">Loading...</div>
+      <div class="table-wrapper" id="tableWrap" style="display:none">
+        <table id="txTable">
+          <thead>
+            <tr><th>ID</th><th>Email</th><th>Current Balance</th><th>Requested Amount</th><th>Type</th><th>Entered Code</th><th>Created At</th><th>Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function load() {
+      try {
+        const res = await fetch('admin_data.php', { credentials: 'same-origin' });
+        if (!res.ok) return showError('Server error: ' + res.status);
+        const j = await res.json();
+        if (!j.success) return showError(j.error || 'Not authorized');
+        renderTable(j.rows || []);
+      } catch(e) { showError('Network error'); }
+    }
+    function showError(msg){ document.getElementById('loading').textContent = msg; }
+    function renderTable(rows){
+      const tbody = document.querySelector('#txTable tbody');
+      tbody.innerHTML = '';
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8">No pending transactions</td></tr>';
+      } else {
+        rows.forEach(r => {
+          const tr = document.createElement('tr'); tr.id = 'tx-'+r.id;
+          tr.innerHTML = `<td>${r.id}</td><td>${escapeHtml(r.email)}</td><td>${escapeHtml(r.balance)}</td><td>${parseFloat(r.amount).toFixed(2)}</td><td>${escapeHtml(r.type)}</td><td>${escapeHtml(r.entered_code)}</td><td>${escapeHtml(r.created_at)}</td><td><button class="confirm btn-sm primary">Confirm</button> <button class="reject btn-sm danger">Reject</button></td>`;
+          tbody.appendChild(tr);
+        });
+      }
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('tableWrap').style.display = 'block';
+      document.querySelectorAll('#txTable button.confirm').forEach(b => b.addEventListener('click', ev => adminAction(ev,true)));
+      document.querySelectorAll('#txTable button.reject').forEach(b => b.addEventListener('click', ev => adminAction(ev,false)));
+    }
+    function escapeHtml(s){ if (s===null||s===undefined) return ''; return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[c]); }
+    async function adminAction(ev, isConfirm){
+      const tr = ev.target.closest('tr'); const id = tr.id.split('-')[1];
+      const action = isConfirm ? 'confirm' : 'reject';
+      if (!confirm(action+' transaction #'+id+' ?')) return;
+      const fd = new FormData(); fd.append('tx_id', id); fd.append('action', action);
+      try{
+        const res = await fetch('admin_action.php', { method: 'POST', body: fd, credentials: 'same-origin' });
+        if (!res.ok) return alert('Server error: '+res.status);
+        const j = await res.json();
+        if (j.success) { tr.remove(); alert('Done'); }
+        else alert('Error: '+(j.error||'unknown'));
+      } catch(e){ alert('Network error'); }
+    }
+
+    load();
+  </script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign Up</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <div class="site-header">
+      <div class="logo">Bank Database — Sign up</div>
+      <div class="nav-links"><a href="index.html">Log in</a></div>
+    </div>
+    <div class="card">
+    <h1>Sign Up</h1>
+    <form id="signupForm">
+      <label>Name
+        <input type="text" name="name" id="name" required>
+      </label>
+      <label>Email
+        <input type="email" name="email" id="email" required>
+      </label>
+      <label>Password
+        <input type="password" name="password" id="password" required>
+      </label>
+      <label>PIN (4 digits)
+        <input type="password" name="pin" id="pin" pattern="\d{4}" maxlength="4" inputmode="numeric" placeholder="e.g. 1234" title="Enter exactly 4 digits">
+        <div class="small">Optional — enter exactly 4 digits for transaction PIN.</div>
+      </label>
+      <div style="display:flex;gap:12px;align-items:center;margin-top:12px">
+        <button class="btn" type="submit">Create Account</button>
+        <div id="status" role="status" aria-live="polite" class="muted"></div>
+      </div>
+    </form>
+    </div>
+  </div>
+  <script src="auth.js"></script>
+</body>
+</html>
